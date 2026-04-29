@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resume Analyzer</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 15px;
+            resize: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background: #4f46e5;
+            color: white;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4338ca;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f9fafc;
+        }
+
+        .score {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 5px 10px;
+            margin: 4px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .matched {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .missing {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Resume Keyword Checker</h1>
+    <p class="subtitle">Match your resume with job descriptions instantly</p>
+
+    <textarea id="resume" placeholder="Paste your resume"></textarea>
+    <textarea id="jd" placeholder="Paste job description"></textarea>
+
+    <button onclick="analyze()">Analyze Resume</button>
+
+    <div class="result" id="result" style="display:none;">
+        <div class="score" id="score"></div>
+
+        <h4>Matched Keywords</h4>
+        <div id="matched"></div>
+
+        <h4>Missing Keywords</h4>
+        <div id="missing"></div>
+    </div>
+</div>
+
+<script>
+    async function analyze() {
+        const resume = document.getElementById("resume").value;
+        const jd = document.getElementById("jd").value;
+
+        const response = await fetch("/api/analyze", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                resumeText: resume,
+                jobDescription: jd
+            })
+        });
+
+        const data = await response.json();
+
+        document.getElementById("result").style.display = "block";
+        document.getElementById("score").innerText = "Match Score: " + data.score + "%";
+
+        const matchedDiv = document.getElementById("matched");
+        matchedDiv.innerHTML = "";
+        data.matched.forEach(word => {
+            matchedDiv.innerHTML += `<span class="tag matched">${word}</span>`;
+        });
+
+        const missingDiv = document.getElementById("missing");
+        missingDiv.innerHTML = "";
+        data.missing.forEach(word => {
+            missingDiv.innerHTML += `<span class="tag missing">${word}</span>`;
+        });
+    }
+</script>
+
+</body>
+</html>
